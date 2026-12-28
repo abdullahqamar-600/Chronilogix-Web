@@ -277,6 +277,23 @@ export function Nav() {
     setOpenPersonaKey(key);
   };
 
+  // The paper background only shows while the page is moving; once the
+  // visitor stops scrolling it fades back out so the bar sits clear.
+  const [scrolling, setScrolling] = useState(false);
+  useEffect(() => {
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      setScrolling(true);
+      clearTimeout(idle);
+      idle = setTimeout(() => setScrolling(false), 450);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(idle);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
@@ -331,7 +348,7 @@ export function Nav() {
       className={`fixed left-0 right-0 z-40 w-full transition-all duration-400 ease-out-quart motion-reduce:transition-none ${
         scrolled || open ? "top-0" : "top-4 md:top-6"
       } ${
-        open || (solid && scrolled)
+        open || (solid && scrolled && scrolling)
           ? "border-b border-ink/5 bg-paper/95 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
